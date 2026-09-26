@@ -7,7 +7,7 @@
             <i class="fa-solid fa-gear me-2"></i>{_'!datagrid.adjust.columns'}
         </button>
         <div class="dropdown-menu shadow">
-            {form adjustColumnsForm class => "px-3 py-2"}
+            {form adjustColumnsForm, class => "px-3 py-2"}
                 <div n:if="$form->errors" class="mb-2">
                     <div class="alert alert-danger">
                         <div n:foreach="$form->errors as $error"><i class="fa-solid fa-exclamation-triangle me-2"></i>{$error}</div>
@@ -36,7 +36,7 @@
         </div>
     </div>
 
-    {form filterForm class => filter-form}
+    {form filterForm, class => filter-form}
         <div class="d-flex align-items-center mb-2">
             <div n:class="!isset($selectable) || !$selectable ? flex-grow-1">
                 <div class="btn-toolbar" role="toolbar" aria-label="{_'!datagrid.filter.toolbar'}">
