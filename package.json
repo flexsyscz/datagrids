@@ -1,6 +1,6 @@
 {
   "name": "@flexsyscz/datagrids",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Assets for github package flexsyscz/datagrids",
   "main": "assets/datagrid.js",
   "files": [

@@ -1,22 +1,25 @@
 Changelog
 =========
 
-Unreleased
-----------
+2.2 (2026-12-11)
+----------------
 
 **Upgrade notes**
 
-- Update the npm package `@flexsyscz/datagrids` too.
+- Update the npm package `@flexsyscz/datagrids` to 2.2.0 too.
 - `onSelect` callbacks get all the selected rows, including those hidden by the filter. Previously only rows matching the filter were passed.
 - The selection is cleared after processing. Call `keepSelection()` in the callback to keep it.
 
-**Changes**
+**Added**
 
 - Rows can be selected step by step using different filters. Added a notice about selected rows hidden by the filter and buttons *Show selected only* and *Clear selection*.
-- The checkbox in the heading selects or deselects only rows matching the filter, it does not replace the whole selection.
 - Filter is optional. Datagrid without `setFilterFormFactory()` has no filter form, in previous versions it caused an error.
 - `addColumn()` has new parameters `label` and `sortable`.
 - Added documentation and continuous integration.
+
+**Changed**
+
+- The checkbox in the heading selects or deselects only rows matching the filter, it does not replace the whole selection.
 - Raised minimal versions of dependencies to those that really work: `nette/application` 3.2.2, `flexsyscz/forms` 2.0.1 and `flexsyscz/localization` 2.0.1. With `nette/application` 3.2.0 and 3.2.1, version 2.1.1 did not enforce POST for row selection.
 
 
@@ -34,6 +37,7 @@ Unreleased
 - PHP is limited to 8.1 - 8.4.
 - Filter and selection are stored under a new session key, so users lose the stored ones once.
 - Update the npm package `@flexsyscz/datagrids` to 2.1.1 too.
+- `flushSelection()` clears the selection of its own datagrid only. Calling it on another datagrid of the same presenter does not work any more.
 
 **Fixed**
 
