@@ -8,6 +8,10 @@ previousPage: Predchádzajúca stránka
 toolbar: Nástroje datagridu
 selection: Výber záznamov
 processSelection: Spracovať vybrané záznamy
+showSelected: Zobraziť len vybrané
+showAll: Zobraziť všetko
+clearSelection: Zrušiť výber
+hiddenSelection: Vybrané záznamy skryté filtrom
 filter:
 	actions: Akcia filtra
 	submit:

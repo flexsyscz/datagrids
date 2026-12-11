@@ -8,6 +8,10 @@ previousPage: Previous page
 toolbar: Datagrid toolbar
 selection: Rows selection
 processSelection: Process selection
+showSelected: Show selected only
+showAll: Show all
+clearSelection: Clear selection
+hiddenSelection: Selected rows hidden by the filter
 filter:
 	actions: Filter actions
 	submit:

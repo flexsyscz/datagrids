@@ -62,6 +62,19 @@ final class Table
 
 
 	/**
+	 * @internal
+	 * @param ICollection<E> $collection
+	 * @return Table<E>
+	 */
+	public function setCollection(ICollection $collection): self
+	{
+		$this->collection = $collection;
+
+		return $this;
+	}
+
+
+	/**
 	 * @return string[]
 	 */
 	public function getLayout(): array

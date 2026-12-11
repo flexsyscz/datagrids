@@ -253,15 +253,32 @@ Selection is turned on by registering an `onSelect` callback. It gets the select
 ```php
 $this->onSelect[] = function (array $customers): void {
 	// ...
-	$this->flushSelection();
 	$this->redirect('this');
 };
 ```
 
-- `setDefaultSelection([1, 2, 3])` selects rows by their id until the user changes the selection.
-- `flushSelection()` clears the selection, so the default one is used again.
+Users can select rows step by step using different filters and process all of them at once:
 
-The selection is stored in the session, separately for each datagrid. Only rows matching the current filter are passed to the callback.
+- The callback gets **all the selected rows**, even those hidden by the current filter. Users are notified about hidden rows.
+- *Show selected only* displays all the selected rows together, *Clear selection* deselects them.
+- The checkbox in the heading selects or deselects only rows matching the filter.
+
+The selection is stored in the session, separately for each datagrid. It is cleared after processing, unless the callback throws an exception. Call `keepSelection()` if you handle the failure yourself:
+
+```php
+$this->onSelect[] = function (array $customers): void {
+	try {
+		// ...
+	} catch (DriverException $e) {
+		$this->keepSelection();
+	}
+
+	$this->redirect('this');
+};
+```
+
+- `setDefaultSelection([1, 2, 3])` selects rows by their id until the user changes the selection. Call it before `setCollection()`.
+- `flushSelection()` forgets the selection, so the default one is used again.
 
 
 Appearance

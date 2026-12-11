@@ -37,6 +37,9 @@ abstract class Datagrid extends Control implements Injectable
 
 	/** @var Table<E> */
 	private Table $table;
+
+	/** @var ICollection<E> collection without filter applied */
+	private ICollection $fullCollection;
 	private Paginator $paginator;
 	private ?FilterFormFactory $filterFormFactory = null;
 	private ?SessionSection $filterStorage = null;
@@ -58,6 +61,7 @@ abstract class Datagrid extends Control implements Injectable
 
 	/** @var int[]|string[] */
 	private array $defaultSelection = [];
+	private bool $keepSelection = false;
 
 	#[Persistent]
 	public int $page = 1;
@@ -70,6 +74,10 @@ abstract class Datagrid extends Control implements Injectable
 
 	#[Persistent]
 	public string $order = ICollection::ASC;
+
+	/** displays only selected rows, regardless of the filter */
+	#[Persistent]
+	public bool $selectedOnly = false;
 
 
 	/**
@@ -109,13 +117,8 @@ abstract class Datagrid extends Control implements Injectable
 	 */
 	public function setCollection(ICollection $collection, int $itemsPerPage = 100): self
 	{
-		$values = $this->filterFormFactory !== null ? $this->getFilterStorage()->get('values') : null;
-		if ($values instanceof FilterFormValues) {
-			foreach ($this->onFilter as $callback) {
-				/** @var ICollection<E> $collection */
-				$collection = Callback::check($callback)($collection, $values);
-			}
-		}
+		$this->fullCollection = $collection;
+		$collection = $this->createVisibleCollection();
 
 		// accept only offered presets, anything else (e.g. ?itemsPerPage=1000000) falls back to default
 		if ($this->itemsPerPage !== null
@@ -132,6 +135,86 @@ abstract class Datagrid extends Control implements Injectable
 
 		$this->table = new Table($collection, $this->paginator);
 		return $this;
+	}
+
+
+	/**
+	 * @return ICollection<E>
+	 */
+	private function createVisibleCollection(): ICollection
+	{
+		if ($this->selectedOnly) {
+			return $this->findSelected($this->fullCollection);
+		}
+
+		$collection = $this->fullCollection;
+		$values = $this->filterFormFactory !== null ? $this->getFilterStorage()->get('values') : null;
+		if ($values instanceof FilterFormValues) {
+			foreach ($this->onFilter as $callback) {
+				/** @var ICollection<E> $collection */
+				$collection = Callback::check($callback)($collection, $values);
+			}
+		}
+
+		return $collection;
+	}
+
+
+	private function leaveSelectedOnly(): void
+	{
+		if ($this->selectedOnly) {
+			$this->selectedOnly = false;
+			$this->page = 1;
+
+			$collection = $this->createVisibleCollection();
+			$this->table->setCollection($collection);
+			$this->paginator->setItemCount($collection->countStored())
+				->setPage(1);
+		}
+	}
+
+
+	/**
+	 * @return array<int|string> keyed by id
+	 */
+	private function getSelectedIds(): array
+	{
+		$ids = $this->getSession(self::$selectionStoragePrefix)->get('ids');
+		if (!is_array($ids)) { // not initialized yet, empty array means user deselected everything
+			return $this->defaultSelection;
+		}
+
+		return array_filter($ids, fn($id) => is_int($id) || is_string($id));
+	}
+
+
+	/**
+	 * @param array<int|string> $ids keyed by id
+	 */
+	private function setSelectedIds(array $ids): void
+	{
+		$this->getSession(self::$selectionStoragePrefix)->set('ids', $ids);
+	}
+
+
+	/**
+	 * @param ICollection<E> $collection
+	 * @return ICollection<E>
+	 */
+	private function findSelected(ICollection $collection): ICollection
+	{
+		return $collection->findBy(['id' => array_values($this->getSelectedIds())]);
+	}
+
+
+	/**
+	 * Ids of rows that no longer exist are not counted.
+	 *
+	 * @param ICollection<E> $collection
+	 */
+	private function countSelected(ICollection $collection): int
+	{
+		return $this->getSelectedIds() !== [] ? $this->findSelected($collection)->countStored() : 0;
 	}
 
 
@@ -164,7 +247,7 @@ abstract class Datagrid extends Control implements Injectable
 		}
 
 		return $this->filterFormFactory->create($this->getFilterStorage(), function() {
-			$this->redirect('this', ['page' => 1]);
+			$this->redirect('this', ['page' => 1, 'selectedOnly' => false]);
 		});
 	}
 
@@ -195,7 +278,17 @@ abstract class Datagrid extends Control implements Injectable
 
 	public function flushSelection(): void
 	{
+		$this->selectedOnly = false;
 		$this->getSession(self::$selectionStoragePrefix)->remove();
+	}
+
+
+	/**
+	 * Call it in onSelect callback to prevent the selection from being cleared, e.g. when processing fails.
+	 */
+	public function keepSelection(): void
+	{
+		$this->keepSelection = true;
 	}
 
 
@@ -282,6 +375,17 @@ abstract class Datagrid extends Control implements Injectable
 	{
 		$template = $this->createTemplate(DatagridTemplate::class);
 
+		$selectable = count($this->onSelect) > 0;
+		if (!$selectable) {
+			$this->leaveSelectedOnly();
+		}
+
+		// has to be counted before sorting, which may change the collection
+		$selectedCount = $selectable ? $this->countSelected($this->fullCollection) : 0;
+		$visibleSelectedCount = $selectable && $this->table->getCollection() !== $this->fullCollection
+			? $this->countSelected($this->table->getCollection())
+			: $selectedCount;
+
 		if ($this->sortBy !== null && !$this->table->isSortable($this->sortBy)) {
 			$this->sortBy = null;
 		}
@@ -296,21 +400,18 @@ abstract class Datagrid extends Control implements Injectable
 		$template->paginator = $this->paginator;
 		$template->sortBy = $this->sortBy;
 		$template->order = $this->order;
-		$template->selectable = count($this->onSelect) > 0;
+		$template->selectable = $selectable;
+		$template->selectedOnly = $this->selectedOnly;
+		$template->selectedCount = $selectedCount;
+		$template->hiddenSelectedCount = $selectedCount - $visibleSelectedCount;
+		$template->allSelected = $visibleSelectedCount > 0 && $visibleSelectedCount === $this->paginator->getItemCount();
 		$template->filterable = $this->filterFormFactory !== null;
 		$template->customToolbar = $this->customToolbar;
 		$template->customToolbarMarginEndAuto = $this->customToolbarMarginEndAuto;
 		$template->showCounter = $this->showCounter;
 
-		$selectionStorage = $this->getSession(self::$selectionStoragePrefix);
-		$selectedRows = $selectionStorage->get('ids');
-		if (!is_array($selectedRows)) { // not initialized yet, empty array means user deselected everything
-			$selectedRows = $this->defaultSelection;
-			$selectionStorage->set('ids', $selectedRows);
-		}
-
-		$selectedRows = array_filter($selectedRows, fn($id) => is_int($id) || is_string($id));
-		$template->selectedRows = $selectedRows;
+		$template->selectedRows = $this->getSelectedIds();
+		$this->setSelectedIds($template->selectedRows);
 
 		$template->pagesRange = $this->getPagesRange();
 

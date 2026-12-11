@@ -4,6 +4,16 @@ Changelog
 Unreleased
 ----------
 
+**Upgrade notes**
+
+- Update the npm package `@flexsyscz/datagrids` too.
+- `onSelect` callbacks get all the selected rows, including those hidden by the filter. Previously only rows matching the filter were passed.
+- The selection is cleared after processing. Call `keepSelection()` in the callback to keep it.
+
+**Changes**
+
+- Rows can be selected step by step using different filters. Added a notice about selected rows hidden by the filter and buttons *Show selected only* and *Clear selection*.
+- The checkbox in the heading selects or deselects only rows matching the filter, it does not replace the whole selection.
 - Filter is optional. Datagrid without `setFilterFormFactory()` has no filter form, in previous versions it caused an error.
 - `addColumn()` has new parameters `label` and `sortable`.
 - Added documentation and continuous integration.

@@ -55,7 +55,7 @@ test('deselecting all rows does not restore default selection', function () {
 	$harness = selectableHarness(5, [2]);
 	$harness->render();
 
-	Assert::same(['selected' => false], $harness->json(['do' => 'grid-toggleRow', 'grid-id' => 2], ['state' => 'false']));
+	Assert::same(['selected' => false, 'total' => 0], $harness->json(['do' => 'grid-toggleRow', 'grid-id' => 2], ['state' => 'false']));
 
 	$dom = DomQuery::fromHtml($harness->render());
 	Assert::same([], selectedRowIds($dom));
@@ -65,15 +65,15 @@ test('deselecting all rows does not restore default selection', function () {
 test('toggle row and toggle all', function () {
 	$harness = selectableHarness(5);
 
-	Assert::same(['selected' => true], $harness->json(['do' => 'grid-toggleRow', 'grid-id' => 3], ['state' => 'true']));
+	Assert::same(['selected' => true, 'total' => 1], $harness->json(['do' => 'grid-toggleRow', 'grid-id' => 3], ['state' => 'true']));
 	Assert::same(['_dgRow_grid_3'], selectedRowIds(DomQuery::fromHtml($harness->render())));
 
-	Assert::same(['count' => 5], $harness->json(['do' => 'grid-toggleAllRows'], ['state' => 'true']));
+	Assert::same(['count' => 5, 'total' => 5], $harness->json(['do' => 'grid-toggleAllRows'], ['state' => 'true']));
 	$dom = DomQuery::fromHtml($harness->render());
 	Assert::count(5, selectedRowIds($dom));
 	Assert::true($dom->has('thead input[checked]'));
 
-	Assert::same(['count' => 0], $harness->json(['do' => 'grid-toggleAllRows'], ['state' => 'false']));
+	Assert::same(['count' => 0, 'total' => 0], $harness->json(['do' => 'grid-toggleAllRows'], ['state' => 'false']));
 	Assert::same([], selectedRowIds(DomQuery::fromHtml($harness->render())));
 });
 

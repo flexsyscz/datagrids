@@ -10,10 +10,16 @@
 			{/ifset}
 		</div>
 		<div n:if="$selectable" class="btn-group me-2" role="group" aria-label="{_'!datagrid.selection'}">
-			<a n:href="processSelection" class="btn btn-sm btn-primary process-selection-btn">{_'!datagrid.processSelection'}</a>
+			<a n:href="processSelection" class="btn btn-sm btn-primary process-selection-btn">{_'!datagrid.processSelection'} <span class="badge text-bg-light datagrid-selected-count">{$selectedCount}</span></a>
+		</div>
+		<div n:if="$selectable" class="btn-group me-2" role="group" aria-label="{_'!datagrid.selection'}">
+			<a n:if="$selectedOnly" n:href="this page => 1, selectedOnly => false" class="btn btn-sm btn-secondary">{_'!datagrid.showAll'}</a>
+			<a n:if="!$selectedOnly" n:href="this page => 1, selectedOnly => true" class="btn btn-sm btn-outline-secondary datagrid-selection-btn">{_'!datagrid.showSelected'}</a>
+			<a n:href="clearSelection" class="btn btn-sm btn-outline-secondary datagrid-selection-btn">{_'!datagrid.clearSelection'}</a>
 		</div>
 	</div>
 </div>
+<div n:if="$hiddenSelectedCount > 0" class="alert alert-warning py-1 px-2 mb-2 datagrid-hidden-selection" role="status">{_'!datagrid.hiddenSelection'}: <strong>{$hiddenSelectedCount}</strong></div>
 <table class="{$table->getLayout()[table]}">
 	{include datagrid.thead.latte, form: $form}
 	{include datagrid.tbody.latte}

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flexsyscz\Datagrids\DatagridControl;
 
+use Nette\Application\AbortException;
 use Nette\Application\Attributes\Requires;
 use Nette\InvalidArgumentException;
 use Nette\Utils\Callback;
@@ -31,70 +32,102 @@ trait Handlers
 			$id = (int) $id; // signal parameters arrive as strings
 		}
 
-		$entity = $this->getTable()->getCollection()->getById($id);
+		// row does not have to be visible, e.g. it has just been deselected while only selected rows are displayed
+		$entity = $this->fullCollection->getById($id);
 		if ($entity instanceof IEntity) {
-			$presenter = $this->getPresenter();
-			$state = $presenter->getHttpRequest()->getPost('state') === 'true';
+			$selected = $this->getPresenter()->getHttpRequest()->getPost('state') === 'true';
 
-			$selectionStorage = $this->getSession(self::$selectionStoragePrefix);
-			$ids = $selectionStorage->get('ids');
-			if (!is_array($ids)) {
-				$ids = [];
-			}
-
-			if ($state) {
+			$ids = $this->getSelectedIds();
+			if ($selected) {
 				$ids[$id] = $id;
-				$selected = true;
 			} else {
 				unset($ids[$id]);
 			}
 
-			$selectionStorage->set('ids', $ids);
+			$this->setSelectedIds($ids);
 		}
 
 		$this->getPresenter()->sendJson([
 			'selected' => $selected,
+			'total' => $this->countSelected($this->fullCollection),
 		]);
 	}
 
 
+	/**
+	 * Selects or deselects all rows matching the filter, the others are left untouched.
+	 */
 	#[Requires(methods: 'POST')]
 	public function handleToggleAllRows(): void
 	{
-		$presenter = $this->getPresenter();
-		$state = $presenter->getHttpRequest()->getPost('state') === 'true';
+		$state = $this->getPresenter()->getHttpRequest()->getPost('state') === 'true';
 
-		$selectionStorage = $this->getSession(self::$selectionStoragePrefix);
-		if ($state) {
-			$ids = $this->getTable()->getCollection()->fetchPairs('id', 'id');
-		} else {
-			$ids = [];
+		$ids = $this->getSelectedIds();
+		$count = 0;
+		foreach ($this->getTable()->getCollection()->fetchPairs(null, 'id') as $id) {
+			if (!is_int($id) && !is_string($id)) {
+				continue;
+			}
+
+			if ($state) {
+				$ids[$id] = $id;
+				$count++;
+			} else {
+				unset($ids[$id]);
+			}
 		}
 
-		$selectionStorage->set('ids', $ids);
+		$this->setSelectedIds($ids);
 
 		$this->getPresenter()->sendJson([
-			'count' => count($ids),
+			'count' => $count, // JS package < 2.2 (de)selects displayed rows according to it
+			'total' => $this->countSelected($this->fullCollection),
 		]);
 	}
 
 
+	public function handleClearSelection(): void
+	{
+		$this->setSelectedIds([]);
+		$this->redirect('this', ['page' => 1, 'selectedOnly' => false]);
+	}
+
+
+	/**
+	 * Passes all selected rows to callbacks, including those hidden by the filter. Then the selection is cleared.
+	 */
 	public function handleProcessSelection(): void
 	{
-		$session = $this->getSession(self::$selectionStoragePrefix);
-		$ids = $session->get('ids');
-		$ids = is_array($ids) ? array_values($ids) : [];
-		$rows = $ids !== []
-			? $this->getTable()->getCollection()->findBy(['id' => $ids])->fetchAll()
+		$rows = $this->getSelectedIds() !== []
+			? $this->findSelected($this->fullCollection)->fetchAll()
 			: [];
 
-		foreach ($this->onSelect as $callback) {
-			try {
-				$callback = Callback::check($callback);
-				call_user_func($callback, $rows);
-			} catch (InvalidArgumentException $e) {
-				$this->flashError($e->getMessage());
+		$this->leaveSelectedOnly();
+		$this->keepSelection = false;
+
+		try {
+			foreach ($this->onSelect as $callback) {
+				try {
+					$callback = Callback::check($callback);
+					call_user_func($callback, $rows);
+				} catch (InvalidArgumentException $e) {
+					$this->keepSelection = true;
+					$this->flashError($e->getMessage());
+				}
 			}
+		} catch (AbortException $e) { // redirect is not a failure
+			$this->clearProcessedSelection();
+			throw $e;
+		}
+
+		$this->clearProcessedSelection();
+	}
+
+
+	private function clearProcessedSelection(): void
+	{
+		if (!$this->keepSelection) {
+			$this->flushSelection();
 		}
 	}
 }
