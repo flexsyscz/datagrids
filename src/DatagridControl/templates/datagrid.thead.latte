@@ -19,13 +19,13 @@
 					<span n:if="!$column->isSortable()">{_sprintf('columns.%s', $column->getName())}</span>
 				</div>
 				<div class="ms-3">
-					<i n:if="$sortBy === $column->getName()" n:class="fas, $order === Nextras\Orm\Collection\ICollection::ASC ? fa-sort-up : fa-sort-down"></i>
+					<i n:if="$sortBy === $column->getName()" n:class="bi, $order === Nextras\Orm\Collection\ICollection::ASC ? bi-caret-up-fill : bi-caret-down-fill"></i>
 				</div>
 			</div>
 		</th>
 	</tr>
 	<tr class="{$table->getLayout()[filter]}">
-		<td class="text-center" n:if="$selectable || $showCounter"><i class="fas fa-filter"></i></td>
+		<td class="text-center" n:if="$selectable || $showCounter"><i class="bi bi-funnel-fill"></i></td>
 		<td n:foreach="$table->getColumns() as $column">
 			{ifset $form[$column->getName()]}
 				{input $form[$column->getName()]}
