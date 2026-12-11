@@ -128,6 +128,8 @@ A column displays the entity property of the same name. Columns are added by `ad
 | `virtual` | the column has no matching property, its content is created by the renderer |
 | `renderer` | changes the content of the cell |
 | `sorter` | changes the way the column is sorted |
+| `label` | heading of the column, see below |
+| `sortable` | `false` turns sorting by the column off |
 
 ```php
 $table = $this->getTable();
@@ -148,7 +150,15 @@ $table->addColumn('category', virtual: true,
 
 Strings returned by a renderer are escaped. Return `Nette\Utils\Html` to output HTML.
 
-All columns are sortable except virtual columns without a sorter.
+All columns are sortable except virtual columns without a sorter and columns with `sortable: false`.
+
+The heading is a [translation](#2-column-labels) of `columns.<name>`. Use `label` to replace it. It is displayed as it is, without translation:
+
+```php
+$table->addColumn('note', label: 'My note', sortable: false);
+$table->addColumn('email', label: $this->translate('contact.email')); // your own translation key
+$table->addColumn('actions', virtual: true, label: '', renderer: $renderer); // no heading
+```
 
 
 Filter

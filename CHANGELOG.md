@@ -5,6 +5,7 @@ Unreleased
 ----------
 
 - Filter is optional. Datagrid without `setFilterFormFactory()` has no filter form, in previous versions it caused an error.
+- `addColumn()` has new parameters `label` and `sortable`.
 - Added documentation and continuous integration.
 - Raised minimal versions of dependencies to those that really work: `nette/application` 3.2.2, `flexsyscz/forms` 2.0.1 and `flexsyscz/localization` 2.0.1. With `nette/application` 3.2.0 and 3.2.1, version 2.1.1 did not enforce POST for row selection.
 

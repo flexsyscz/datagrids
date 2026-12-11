@@ -42,6 +42,10 @@ test('sortable flag', function () {
 	Assert::true((new Column('title', false))->isSortable());
 	Assert::false((new Column('virtual', true))->isSortable());
 	Assert::true((new Column('virtual', true))->setSorter(fn(ICollection $c) => $c)->isSortable());
+
+	Assert::false((new Column('title', false))->setSortable(false)->isSortable());
+	Assert::false((new Column('title', false))->setSorter(fn(ICollection $c) => $c)->setSortable(false)->isSortable());
+	Assert::false((new Column('virtual', true))->setSortable(true)->isSortable()); // nothing to sort by
 });
 
 

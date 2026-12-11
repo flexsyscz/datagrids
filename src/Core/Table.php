@@ -8,6 +8,7 @@ use Flexsyscz\Datagrids\Exceptions\ColumnAlreadyRegistered;
 use Nette\Utils\Paginator;
 use Nextras\Orm\Collection\ICollection;
 use Nextras\Orm\Entity\IEntity;
+use Stringable;
 
 
 /**
@@ -111,9 +112,18 @@ final class Table
 	 * @param bool $virtual
 	 * @param callable|null $renderer
 	 * @param callable|null $sorter
+	 * @param string|Stringable|null $label displayed as it is, without translation
+	 * @param bool $sortable
 	 * @return Table<E>
 	 */
-	public function addColumn(string $name, bool $virtual = false, ?callable $renderer = null, ?callable $sorter = null): self
+	public function addColumn(
+		string $name,
+		bool $virtual = false,
+		?callable $renderer = null,
+		?callable $sorter = null,
+		string|Stringable|null $label = null,
+		bool $sortable = true,
+	): self
 	{
 		if (isset($this->columns[$name])) {
 			throw new ColumnAlreadyRegistered(sprintf("Column '%s' is already registered.", $name));
@@ -121,6 +131,9 @@ final class Table
 
 		/** @var Column<E> $column */
 		$column = new Column($name, $virtual);
+		$column->setLabel($label)
+			->setSortable($sortable);
+
 		if ($renderer !== null) {
 			$column->setRenderer($renderer);
 		}

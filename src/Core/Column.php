@@ -6,6 +6,7 @@ namespace Flexsyscz\Datagrids\Core;
 
 use Nextras\Orm\Collection\ICollection;
 use Nextras\Orm\Entity\IEntity;
+use Stringable;
 
 
 /**
@@ -18,6 +19,9 @@ class Column
 
 	/** @var callable|null */
 	private $sorter = null;
+
+	private bool $sortable = true;
+	private string|Stringable|null $label = null;
 
 
 	public function __construct(
@@ -40,11 +44,39 @@ class Column
 
 
 	/**
-	 * Column can be sorted when it maps to an entity property or has custom sorter.
+	 * Column can be sorted when it maps to an entity property or has custom sorter, unless sorting is turned off.
 	 */
 	public function isSortable(): bool
 	{
-		return !$this->virtual || $this->sorter !== null;
+		return $this->sortable && (!$this->virtual || $this->sorter !== null);
+	}
+
+
+	/**
+	 * @return Column<E>
+	 */
+	public function setSortable(bool $sortable): self
+	{
+		$this->sortable = $sortable;
+		return $this;
+	}
+
+
+	/**
+	 * Label is displayed as it is, without translation. Null means translation of 'columns.<name>'.
+	 *
+	 * @return Column<E>
+	 */
+	public function setLabel(string|Stringable|null $label): self
+	{
+		$this->label = $label;
+		return $this;
+	}
+
+
+	public function getLabel(): string|Stringable|null
+	{
+		return $this->label;
 	}
 
 

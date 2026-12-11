@@ -15,8 +15,7 @@
 		<th n:foreach="$table->getColumns() as $column">
 			<div class="d-flex align-items-start">
 				<div class="flex-grow-1">
-					<a n:if="$column->isSortable()" n:href="sort by => $column->getName(), page => 1">{_sprintf('columns.%s', $column->getName())}</a>
-					<span n:if="!$column->isSortable()">{_sprintf('columns.%s', $column->getName())}</span>
+					<a n:tag-if="$column->isSortable()" n:href="sort by => $column->getName(), page => 1">{if $column->getLabel() !== null}{$column->getLabel()}{else}{_sprintf('columns.%s', $column->getName())}{/if}</a>
 				</div>
 				<div class="ms-3">
 					<i n:if="$sortBy === $column->getName()" n:class="bi, $order === Nextras\Orm\Collection\ICollection::ASC ? bi-caret-up-fill : bi-caret-down-fill"></i>
