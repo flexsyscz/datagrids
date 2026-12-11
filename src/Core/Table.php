@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Flexsyscz\Datagrids\Core;
 
-use Flexsyscz\Database\Exceptions\ColumnAlreadyRegistered;
+use Flexsyscz\Datagrids\Exceptions\ColumnAlreadyRegistered;
 use Nette\Utils\Paginator;
 use Nextras\Orm\Collection\ICollection;
 use Nextras\Orm\Entity\IEntity;
@@ -15,6 +15,8 @@ use Nextras\Orm\Entity\IEntity;
  */
 final class Table
 {
+	public const ItemsPerPagePresets = [25, 50, 100, 200, 500];
+
 	/** @var Column<E>[] */
 	private array $columns = [];
 
@@ -41,7 +43,7 @@ final class Table
 		$this->collection = $collection;
 		$this->paginator = $paginator;
 
-		$this->itemsPerPagePresets = [25, 50, 100, 200, 500];
+		$this->itemsPerPagePresets = self::ItemsPerPagePresets;
 		if (!in_array($paginator->getItemsPerPage(), $this->itemsPerPagePresets, true)) {
 			$this->itemsPerPagePresets[] = $paginator->getItemsPerPage();
 			sort($this->itemsPerPagePresets);
@@ -80,11 +82,17 @@ final class Table
 	public function sort(string $by, string $order = ICollection::ASC): self
 	{
 		$column = $this->getColumns()[$by] ?? null;
-		if ($column) {
+		if ($column?->isSortable()) {
 			$this->collection = $column->sort($this->collection, $order);
 		}
 
 		return $this;
+	}
+
+
+	public function isSortable(string $by): bool
+	{
+		return ($this->getColumns()[$by] ?? null)?->isSortable() ?? false;
 	}
 
 
@@ -108,7 +116,7 @@ final class Table
 	public function addColumn(string $name, bool $virtual = false, ?callable $renderer = null, ?callable $sorter = null): self
 	{
 		if (isset($this->columns[$name])) {
-			throw new ColumnAlreadyRegistered();
+			throw new ColumnAlreadyRegistered(sprintf("Column '%s' is already registered.", $name));
 		}
 
 		/** @var Column<E> $column */

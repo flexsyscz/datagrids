@@ -12,9 +12,6 @@ use Nextras\Orm\Entity\IEntity;
 use stdClass;
 
 
-/**
- * @template E of IEntity
- */
 final class DatagridTemplate extends Template
 {
 	/** @var FlashMessage[]|stdClass[] */
@@ -23,7 +20,7 @@ final class DatagridTemplate extends Template
 	public string $namespace;
 	public string $datagridId;
 
-	/** @var Table<E> */
+	/** @var Table<covariant IEntity> */
 	public Table $table;
 	public Paginator $paginator;
 	public ?string $sortBy;

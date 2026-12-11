@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Flexsyscz\Datagrids\Core;
 
-use Nette\InvalidArgumentException;
-use Nette\Utils\Callback;
 use Nextras\Orm\Collection\ICollection;
 use Nextras\Orm\Entity\IEntity;
 
@@ -42,6 +40,15 @@ class Column
 
 
 	/**
+	 * Column can be sorted when it maps to an entity property or has custom sorter.
+	 */
+	public function isSortable(): bool
+	{
+		return !$this->virtual || $this->sorter !== null;
+	}
+
+
+	/**
 	 * @param callable $renderer
 	 * @return Column<E>
 	 */
@@ -54,17 +61,13 @@ class Column
 
 	public function render(IEntity $row, mixed $value = null): mixed
 	{
-		try {
-			$callback = Callback::check($this->renderer);
-			$args = [$value, $row];
-			if ($this->virtual) {
-				$args = [$row];
-			}
+		if ($this->renderer === null) {
+			return $this->virtual ? null : $value;
+		}
 
-			return call_user_func_array($callback, $args);
-		} catch (InvalidArgumentException) {}
-
-		return $this->virtual ? null : $value;
+		return $this->virtual
+			? ($this->renderer)($row)
+			: ($this->renderer)($value, $row);
 	}
 
 
@@ -86,13 +89,16 @@ class Column
 	 */
 	public function sort(ICollection $collection, string $order = ICollection::ASC): ICollection
 	{
-		try {
-			$callback = Callback::check($this->sorter);
-			$result = call_user_func_array($callback, [$collection->resetOrderBy(), $order]);
+		if ($this->sorter !== null) {
+			$result = ($this->sorter)($collection->resetOrderBy(), $order);
 			if ($result instanceof ICollection) {
 				return $result;
 			}
-		} catch(InvalidArgumentException) {}
+		}
+
+		if ($this->virtual) {
+			return $collection;
+		}
 
 		return $collection->resetOrderBy()->orderBy($this->getName(), $order);
 	}

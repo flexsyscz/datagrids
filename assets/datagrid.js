@@ -1,89 +1,74 @@
 import naja from "naja/dist/Naja";
 
+function getCountElement(root) {
+	// #numberOfSelectedRows is a fallback for PHP package < 2.1.1
+	return root.querySelector('.datagrid-selected-count, #numberOfSelectedRows')
+}
+
+function getCount(root) {
+	const count = getCountElement(root)
+	return count ? (parseInt(count.textContent, 10) || 0) : 0
+}
+
+function setCount(root, value) {
+	const count = getCountElement(root)
+	if (count) {
+		count.textContent = Math.max(0, value).toString()
+	}
+
+	root.querySelectorAll('.process-selection-btn').forEach((processSelectionBtn) => {
+		processSelectionBtn.classList.toggle('disabled', value <= 0)
+	})
+}
+
+function reportError(err) {
+	console.error('[datagrid]', err)
+}
+
 export default function () {
 	document.querySelectorAll('.datagrid:not([data-initialized])').forEach((datagrid) => {
-		let count = datagrid.querySelector('#numberOfSelectedRows')
-		let currentCount = count ? parseInt(count.textContent) : 0
-
-		datagrid.querySelectorAll('.process-selection-btn').forEach((processSelectionBtn) => {
-			if (currentCount > 0) {
-				processSelectionBtn.classList.remove('disabled')
-			} else {
-				processSelectionBtn.classList.add('disabled')
-			}
-		})
+		setCount(datagrid, getCount(datagrid))
 
 		datagrid.querySelectorAll('[id^="_dgRow_"]').forEach((checkbox) => {
 			checkbox.addEventListener('change', () => {
-				let url = checkbox.dataset.fxsUrl
-				if (url) {
-					naja.makeRequest('POST', url, {state: checkbox.checked}, {history: false}).then((payload) => {
-						let root = checkbox.closest('.datagrid')
-						let count = root.querySelector('#numberOfSelectedRows')
-						let classList = checkbox.closest('tr').classList
-						let currentCount = parseInt(count.textContent)
-
-						if (payload.selected) {
-							classList.add('table-success')
-							if (count) {
-								count.textContent = (currentCount + 1).toString()
-							}
-						} else {
-							classList.remove('table-success')
-							if (count) {
-								count.textContent = (currentCount - 1).toString()
-							}
-						}
-
-						let processSelectionBtn = root.querySelector('.process-selection-btn')
-						if (processSelectionBtn) {
-							if (parseInt(count.textContent) > 0) {
-								processSelectionBtn.classList.remove('disabled')
-							} else {
-								processSelectionBtn.classList.add('disabled')
-							}
-						}
-					}).catch((err) => {
-						alert(err)
-					})
+				const url = checkbox.dataset.fxsUrl
+				if (!url) {
+					return
 				}
+
+				naja.makeRequest('POST', url, {state: checkbox.checked}, {history: false}).then((payload) => {
+					const root = checkbox.closest('.datagrid')
+					const row = checkbox.closest('tr')
+
+					row?.classList.toggle('table-success', !!payload.selected)
+					setCount(root, getCount(root) + (payload.selected ? 1 : -1))
+				}).catch(reportError)
 			})
 		})
 
 		datagrid.querySelector('[id^="_dgAllRows_"]')?.addEventListener('change', (e) => {
-			let input = e.currentTarget
-			let url = input.dataset.fxsUrl
-			if (url) {
-				naja.makeRequest('POST', url, {state: input.checked}, {history: false}).then((payload) => {
-					let root = input.closest('.datagrid')
-					let count = root.querySelector('#numberOfSelectedRows')
-
-					if (count) {
-						count.textContent = payload.count
-					}
-
-					let processSelectionBtn = root.querySelector('.process-selection-btn')
-					if (processSelectionBtn) {
-						if (parseInt(count.textContent) > 0) {
-							processSelectionBtn.classList.remove('disabled')
-						} else {
-							processSelectionBtn.classList.add('disabled')
-						}
-					}
-
-					root.querySelectorAll('tbody tr').forEach(row => {
-						row.querySelector('[id^="_dgRow_"]').checked = input.checked
-
-						if (payload.count) {
-							row.classList.add('table-success')
-						} else {
-							row.classList.remove('table-success')
-						}
-					})
-				}).catch((err) => {
-					alert(err)
-				})
+			const input = e.currentTarget
+			const url = input.dataset.fxsUrl
+			if (!url) {
+				return
 			}
+
+			naja.makeRequest('POST', url, {state: input.checked}, {history: false}).then((payload) => {
+				const root = input.closest('.datagrid')
+				const selected = (parseInt(payload.count, 10) || 0) > 0
+
+				setCount(root, parseInt(payload.count, 10) || 0)
+
+				root.querySelectorAll('tbody tr').forEach((row) => {
+					const checkbox = row.querySelector('[id^="_dgRow_"]')
+					if (!checkbox) {
+						return
+					}
+
+					checkbox.checked = selected
+					row.classList.toggle('table-success', selected)
+				})
+			}).catch(reportError)
 		})
 
 		datagrid.dataset.initialized = "true"

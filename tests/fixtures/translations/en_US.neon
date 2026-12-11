@@ -1,0 +1,5 @@
+columns:
+	id: ID
+	title: Title
+	price: Price
+	virtual: Virtual

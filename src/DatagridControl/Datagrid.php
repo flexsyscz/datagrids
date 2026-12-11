@@ -18,10 +18,10 @@ use Nette\Application\UI\Form;
 use Nette\Application\UI\Template;
 use Nette\Bridges\ApplicationLatte;
 use Nette\Http\SessionSection;
+use Nette\InvalidStateException;
 use Nette\Utils\Callback;
 use Nette\Utils\Html;
 use Nette\Utils\Paginator;
-use Nette\Utils\Random;
 use Nextras\Orm\Collection\ICollection;
 use Nextras\Orm\Entity\IEntity;
 
@@ -38,8 +38,8 @@ abstract class Datagrid extends Control implements Injectable
 	/** @var Table<E> */
 	private Table $table;
 	private Paginator $paginator;
-	private FilterFormFactory $filterFormFactory;
-	private SessionSection $filterStorage;
+	private ?FilterFormFactory $filterFormFactory = null;
+	private ?SessionSection $filterStorage = null;
 
 	protected static string $namespace = 'datagrid';
 
@@ -72,10 +72,34 @@ abstract class Datagrid extends Control implements Injectable
 	public string $order = ICollection::ASC;
 
 
+	/**
+	 * Session section is unique per presenter class and component path,
+	 * so multiple datagrids on one page do not share filter or selection.
+	 */
 	protected function getSession(string $prefix): SessionSection
 	{
 		$presenter = $this->getPresenter();
-		return $presenter->getSession(sprintf('%s-%s', $prefix, get_class($presenter)));
+		return $presenter->getSession(sprintf('%s-%s-%s', $prefix, get_class($presenter), $this->getUniqueId()));
+	}
+
+
+	public function loadState(array $params): void
+	{
+		parent::loadState($params);
+
+		if (!in_array($this->order, [ICollection::ASC, ICollection::DESC], true)) {
+			$this->order = ICollection::ASC;
+		}
+
+		if ($this->page < 1) {
+			$this->page = 1;
+		}
+	}
+
+
+	protected function getFilterStorage(): SessionSection
+	{
+		return $this->filterStorage ??= $this->getSession(self::$filterStoragePrefix);
 	}
 
 
@@ -85,12 +109,20 @@ abstract class Datagrid extends Control implements Injectable
 	 */
 	public function setCollection(ICollection $collection, int $itemsPerPage = 100): self
 	{
-		$values = $this->filterStorage->get('values');
+		$values = $this->filterFormFactory !== null ? $this->getFilterStorage()->get('values') : null;
 		if ($values instanceof FilterFormValues) {
 			foreach ($this->onFilter as $callback) {
 				/** @var ICollection<E> $collection */
 				$collection = Callback::check($callback)($collection, $values);
 			}
+		}
+
+		// accept only offered presets, anything else (e.g. ?itemsPerPage=1000000) falls back to default
+		if ($this->itemsPerPage !== null
+			&& $this->itemsPerPage !== $itemsPerPage
+			&& !in_array($this->itemsPerPage, Table::ItemsPerPagePresets, true)
+		) {
+			$this->itemsPerPage = null;
 		}
 
 		$this->paginator = (new Paginator())
@@ -109,7 +141,6 @@ abstract class Datagrid extends Control implements Injectable
 	 */
 	public function setFilterFormFactory(FilterFormFactory $filterFormFactory): self
 	{
-		$this->filterStorage = $this->getSession(self::$filterStoragePrefix);
 		$this->filterFormFactory = $filterFormFactory;
 
 		return $this;
@@ -126,8 +157,12 @@ abstract class Datagrid extends Control implements Injectable
 
 	protected function createComponentFilterForm(): Form
 	{
-		return $this->filterFormFactory->create($this->filterStorage, function() {
-			$this->redirect('this');
+		if ($this->filterFormFactory === null) {
+			throw new InvalidStateException(sprintf('Filter form factory is not set, call %s::setFilterFormFactory() first.', static::class));
+		}
+
+		return $this->filterFormFactory->create($this->getFilterStorage(), function() {
+			$this->redirect('this', ['page' => 1]);
 		});
 	}
 
@@ -168,7 +203,8 @@ abstract class Datagrid extends Control implements Injectable
 	 */
 	public function setDefaultSelection(array $ids): self
 	{
-		$this->defaultSelection = $ids;
+		// selection storage is keyed by id
+		$this->defaultSelection = $ids === [] ? [] : array_combine($ids, $ids);
 
 		return $this;
 	}
@@ -212,7 +248,7 @@ abstract class Datagrid extends Control implements Injectable
 	private function getPagesRange(): array
 	{
 		$range = 3;
-		$total = $this->paginator->getPageCount();
+		$total = (int) $this->paginator->getPageCount();
 		$current = $this->paginator->getPage();
 
 		if ($total <= ($range * 2)) {
@@ -244,12 +280,16 @@ abstract class Datagrid extends Control implements Injectable
 	{
 		$template = $this->createTemplate(DatagridTemplate::class);
 
-		if ($this->sortBy) {
+		if ($this->sortBy !== null && !$this->table->isSortable($this->sortBy)) {
+			$this->sortBy = null;
+		}
+
+		if ($this->sortBy !== null) {
 			$this->table->sort($this->sortBy, $this->order);
 		}
 
 		$template->namespace = self::$namespace;
-		$template->datagridId = Random::generate();
+		$template->datagridId = $this->getUniqueId();
 		$template->table = $this->table;
 		$template->paginator = $this->paginator;
 		$template->sortBy = $this->sortBy;
@@ -261,10 +301,12 @@ abstract class Datagrid extends Control implements Injectable
 
 		$selectionStorage = $this->getSession(self::$selectionStoragePrefix);
 		$selectedRows = $selectionStorage->get('ids');
-		if (!$selectedRows) {
+		if (!is_array($selectedRows)) { // not initialized yet, empty array means user deselected everything
 			$selectedRows = $this->defaultSelection;
 			$selectionStorage->set('ids', $selectedRows);
 		}
+
+		$selectedRows = array_filter($selectedRows, fn($id) => is_int($id) || is_string($id));
 		$template->selectedRows = $selectedRows;
 
 		$template->pagesRange = $this->getPagesRange();

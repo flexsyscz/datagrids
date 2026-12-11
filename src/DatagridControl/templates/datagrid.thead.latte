@@ -5,9 +5,9 @@
 		<td n:if="$selectable || $showCounter" class="text-center text-nowrap">
 			{if $selectable}
 				<div class="form-check">
-					<input class="form-check-input" type="checkbox" value="" id="_dgAllRows_{$datagridId}" data-fxs-url="{link toggleAllRows}"{if count($selectedRows) === $paginator->getItemCount()} checked{/if}>
+					<input class="form-check-input" type="checkbox" value="" id="_dgAllRows_{$datagridId}" data-fxs-url="{link toggleAllRows}"{if $paginator->getItemCount() > 0 && count($selectedRows) === $paginator->getItemCount()} checked{/if}>
 					<label class="form-check-label w-100" for="_dgAllRows_{$datagridId}">
-						<span class="badge bg-success" id="numberOfSelectedRows">{count($selectedRows)}</span>
+						<span class="badge bg-success datagrid-selected-count" id="numberOfSelectedRows">{count($selectedRows)}</span>
 					</label>
 				</div>
 			{elseif $showCounter}#{/if}
@@ -15,7 +15,8 @@
 		<th n:foreach="$table->getColumns() as $column">
 			<div class="d-flex align-items-start">
 				<div class="flex-grow-1">
-					<a n:href="sort by => $column->getName(), page => 1">{_sprintf('columns.%s', $column->getName())}</a>
+					<a n:if="$column->isSortable()" n:href="sort by => $column->getName(), page => 1">{_sprintf('columns.%s', $column->getName())}</a>
+					<span n:if="!$column->isSortable()">{_sprintf('columns.%s', $column->getName())}</span>
 				</div>
 				<div class="ms-3">
 					<i n:if="$sortBy === $column->getName()" n:class="fas, $order === Nextras\Orm\Collection\ICollection::ASC ? fa-sort-up : fa-sort-down"></i>

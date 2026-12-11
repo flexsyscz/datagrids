@@ -36,6 +36,7 @@ abstract class FilterFormFactory
 	{
 		$this->filterStorage = $filterStorage;
 		$this->callback = $callback;
+		$this->cancelBtn = null; // factory is a shared service, do not keep button of previously created form
 
 		$form = $this->formFactory->create();
 
