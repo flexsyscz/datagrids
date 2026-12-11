@@ -61,39 +61,20 @@ Quick start
 
 ```php
 use Flexsyscz\Datagrids\DatagridControl\Datagrid;
-use Nextras\Orm\Collection\Expression\LikeExpression;
-use Nextras\Orm\Collection\ICollection;
 
 /**
  * @extends Datagrid<Customer>
  */
 final class CustomersDatagrid extends Datagrid
 {
-	public function __construct(CustomersFacade $customersFacade, CustomersFilterFormFactory $filterFormFactory)
+	public function __construct(CustomersFacade $customersFacade)
 	{
-		$this->onAnchor[] = function () use ($customersFacade, $filterFormFactory): void {
-			$this->setFilterFormFactory($filterFormFactory);
-			$this->onFilter[] = $this->processFilter(...);
-
+		$this->onAnchor[] = function () use ($customersFacade): void {
 			$this->setCollection($customersFacade->findAll(), itemsPerPage: 50)
 				->getTable()
 					->addColumn('name')
 					->addColumn('email');
 		};
-	}
-
-
-	/**
-	 * @param ICollection<Customer> $collection
-	 * @return ICollection<Customer>
-	 */
-	private function processFilter(ICollection $collection, CustomersFilterFormValues $values): ICollection
-	{
-		if ($values->name) {
-			$collection = $collection->findBy(['name~' => LikeExpression::contains($values->name)]);
-		}
-
-		return $collection;
 	}
 }
 ```
@@ -101,7 +82,7 @@ final class CustomersDatagrid extends Datagrid
 Two things to keep in mind:
 
 - Configure the datagrid in `onAnchor`. It needs the presenter, which is not available in the constructor yet.
-- Call `setFilterFormFactory()` and register `onFilter` **before** `setCollection()`, otherwise the filter is not applied.
+- If you use a [filter](#filter), call `setFilterFormFactory()` and register `onFilter` **before** `setCollection()`, otherwise the filter is not applied.
 
 ### 2. Column labels
 
@@ -115,11 +96,7 @@ columns:
 
 The datagrid's own texts are available in Czech, English and Slovak.
 
-### 3. Filter form
-
-The filter is currently mandatory, see [Filter](#filter) for the form factory used above.
-
-### 4. Presenter
+### 3. Presenter
 
 ```php
 interface CustomersDatagridFactory
@@ -177,7 +154,7 @@ All columns are sortable except virtual columns without a sorter.
 Filter
 ------
 
-Values of the filter are stored in the session, separately for each datagrid. They are described by a class:
+The filter is optional. Values of the filter are stored in the session, separately for each datagrid. They are described by a class:
 
 ```php
 use Flexsyscz\Datagrids\DatagridControl\Accessory\Forms\Filter\FilterFormValues;
@@ -220,6 +197,36 @@ final class CustomersFilterFormFactory extends FilterFormFactory implements Inje
 		$this->saveValues($values);
 		call_user_func($this->callback);
 	}
+}
+```
+
+Then turn the filter on in the datagrid:
+
+```php
+public function __construct(CustomersFacade $customersFacade, CustomersFilterFormFactory $filterFormFactory)
+{
+	$this->onAnchor[] = function () use ($customersFacade, $filterFormFactory): void {
+		$this->setFilterFormFactory($filterFormFactory);
+		$this->onFilter[] = $this->processFilter(...);
+
+		$this->setCollection($customersFacade->findAll())
+			->getTable()
+				->addColumn('name');
+	};
+}
+
+
+/**
+ * @param ICollection<Customer> $collection
+ * @return ICollection<Customer>
+ */
+private function processFilter(ICollection $collection, CustomersFilterFormValues $values): ICollection
+{
+	if ($values->name) {
+		$collection = $collection->findBy(['name~' => LikeExpression::contains($values->name)]);
+	}
+
+	return $collection;
 }
 ```
 

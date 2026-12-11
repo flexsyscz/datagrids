@@ -18,11 +18,13 @@ final class TestDatagrid extends Datagrid
 	/**
 	 * @param Closure(TestDatagrid): void $setup
 	 */
-	public function __construct(TestFilterFormFactory $filterFormFactory, Closure $setup)
+	public function __construct(?TestFilterFormFactory $filterFormFactory, Closure $setup)
 	{
 		$this->onAnchor[] = function () use ($filterFormFactory, $setup): void {
-			$this->setFilterFormFactory($filterFormFactory)
-				->onFilter[] = [$this, 'processFilter'];
+			if ($filterFormFactory !== null) {
+				$this->setFilterFormFactory($filterFormFactory)
+					->onFilter[] = [$this, 'processFilter'];
+			}
 
 			$setup($this);
 		};

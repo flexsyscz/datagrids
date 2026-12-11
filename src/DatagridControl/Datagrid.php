@@ -136,6 +136,8 @@ abstract class Datagrid extends Control implements Injectable
 
 
 	/**
+	 * Turns the filter on, datagrid without the factory has no filter.
+	 *
 	 * @param FilterFormFactory $filterFormFactory
 	 * @return Datagrid<E>
 	 */
@@ -295,6 +297,7 @@ abstract class Datagrid extends Control implements Injectable
 		$template->sortBy = $this->sortBy;
 		$template->order = $this->order;
 		$template->selectable = count($this->onSelect) > 0;
+		$template->filterable = $this->filterFormFactory !== null;
 		$template->customToolbar = $this->customToolbar;
 		$template->customToolbarMarginEndAuto = $this->customToolbarMarginEndAuto;
 		$template->showCounter = $this->showCounter;

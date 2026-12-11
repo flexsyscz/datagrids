@@ -26,6 +26,7 @@ final class DatagridTemplate extends Template
 	public ?string $sortBy;
 	public string $order;
 	public ?bool $selectable;
+	public bool $filterable;
 
 	/** @var array<int|string> */
 	public array $selectedRows;

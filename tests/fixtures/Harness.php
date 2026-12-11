@@ -32,7 +32,7 @@ final class Harness
 {
 	public BooksRepository $books;
 	public Http\Session $session;
-	public TestFilterFormFactory $filterFormFactory;
+	public ?TestFilterFormFactory $filterFormFactory;
 	private TemplateFactory $templateFactory;
 	private PresenterFactory $presenterFactory;
 	public ?TestPresenter $presenter = null;
@@ -44,7 +44,7 @@ final class Harness
 	/**
 	 * @param Closure(TestDatagrid, BooksRepository): void|null $setup
 	 */
-	public function __construct(int $count = 30, ?Closure $setup = null)
+	public function __construct(int $count = 30, ?Closure $setup = null, bool $filter = true)
 	{
 		$this->books = Orm::createBooks($count);
 		$books = $this->books;
@@ -56,7 +56,7 @@ final class Harness
 		};
 		$this->setup = fn(TestDatagrid $grid) => $setup($grid, $books);
 
-		$this->filterFormFactory = new TestFilterFormFactory(new TestFormFactory());
+		$this->filterFormFactory = $filter ? new TestFilterFormFactory(new TestFormFactory()) : null;
 
 		$latteFactory = new class implements LatteFactory {
 			public function create(?\Nette\Application\UI\Control $control = null): Engine

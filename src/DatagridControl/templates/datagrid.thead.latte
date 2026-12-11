@@ -24,7 +24,7 @@
 			</div>
 		</th>
 	</tr>
-	<tr class="{$table->getLayout()[filter]}">
+	<tr n:if="$form" class="datagrid-filter {$table->getLayout()[filter]}">
 		<td class="text-center" n:if="$selectable || $showCounter"><i class="bi bi-funnel-fill"></i></td>
 		<td n:foreach="$table->getColumns() as $column">
 			{ifset $form[$column->getName()]}
