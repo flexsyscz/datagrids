@@ -1,0 +1,52 @@
+Changelog
+=========
+
+Unreleased
+----------
+
+- Added documentation and continuous integration.
+- Raised minimal versions of dependencies to those that really work: `nette/application` 3.2.2, `flexsyscz/forms` 2.0.1 and `flexsyscz/localization` 2.0.1. With `nette/application` 3.2.0 and 3.2.1, version 2.1.1 did not enforce POST for row selection.
+
+
+2.1.2 (2026-12-11)
+------------------
+
+- Font Awesome icons replaced with Bootstrap Icons. **Your application has to load Bootstrap Icons**, otherwise the icons are not displayed.
+
+
+2.1.1 (2026-12-11)
+------------------
+
+**Upgrade notes**
+
+- PHP is limited to 8.1 - 8.4.
+- Filter and selection are stored under a new session key, so users lose the stored ones once.
+- Update the npm package `@flexsyscz/datagrids` to 2.1.1 too.
+
+**Fixed**
+
+- Paging: range of results on the last page, disabled *next* button, row numbers continue across pages, `colspan`.
+- Empty datagrid displays a message.
+- Sorting by a new column always starts ascending.
+- Virtual columns without a sorter are not sortable, they caused an error.
+- `setDefaultSelection()` selects the right rows and is not restored after the user deselects all of them.
+- Multiple datagrids in one presenter do not share filter and selection.
+- Submitting the filter returns to the first page.
+- Processing an empty selection.
+- Exceptions thrown by renderers and sorters are not swallowed.
+
+**Changed**
+
+- Row selection signals require POST.
+- Invalid values of `order`, `sortBy`, `page` and `itemsPerPage` in URL are ignored.
+- HTML id of the datagrid is the same on each request.
+
+**Deprecated**
+
+- `Flexsyscz\Database\Exceptions\ColumnAlreadyRegistered`, use `Flexsyscz\Datagrids\Exceptions\ColumnAlreadyRegistered`.
+
+
+Older versions
+--------------
+
+See [commits](https://github.com/flexsyscz/datagrids/commits/v2.1).
