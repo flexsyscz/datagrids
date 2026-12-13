@@ -1,0 +1,15 @@
+# DressCode (https://dresscode.run): runs on PHP 8.4+, the target PHP version is read from require.php in composer.json
+use:
+	- nette
+
+paths:
+	- src
+	- tests
+
+# the namespaces of the project declare no functions, so a global function name is certain
+nameResolution: certain
+
+hygiene:
+	# callbacks of users (formatters, onSelect) are called by call_user_func(), which coerces their arguments
+	# even under strict_types; a direct call would refuse them
+	call_user_func: keep

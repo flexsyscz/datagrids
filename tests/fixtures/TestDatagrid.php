@@ -1,13 +1,11 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Tests\Fixtures;
 
 use Closure;
 use Flexsyscz\Datagrids\DatagridControl\Datagrid;
-use Nextras\Orm\Collection\ICollection;
 use Nextras\Orm\Collection\Expression\LikeExpression;
+use Nextras\Orm\Collection\ICollection;
 
 
 /**

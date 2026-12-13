@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Datagrids\Deprecated;
 
@@ -12,11 +10,10 @@ final class Column
 	/** @var callable|null */
 	private $renderer;
 
-	/** @var string|null */
 	private ?string $alias;
 
 	/** @var callable|null */
-	private $sorter = null;
+	private $sorter;
 
 
 	public function __construct(string $name, ?callable $renderer, ?string $alias)

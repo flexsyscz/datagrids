@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types = 1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Datagrids\DatagridControl;
 
@@ -35,33 +33,11 @@ abstract class Datagrid extends Control implements Injectable
 	use FlashMessages;
 	use Handlers;
 
-	/** @var Table<E> */
-	private Table $table;
-
-	/** @var ICollection<E> collection without filter applied */
-	private ICollection $fullCollection;
-	private Paginator $paginator;
-	private ?FilterFormFactory $filterFormFactory = null;
-	private ?SessionSection $filterStorage = null;
-
-	protected static string $namespace = 'datagrid';
-
-	protected static string $filterStoragePrefix = 'filterStorage';
-	protected static string $selectionStoragePrefix = 'selectionStorage';
-
 	/** @var array<callable(ICollection<E>, FilterFormValues): ICollection<E>> */
 	public array $onFilter = [];
 
 	/** @var array<callable(array<E>): void> */
 	public array $onSelect = [];
-
-	private ?Html $customToolbar = null;
-	private bool $customToolbarMarginEndAuto = false;
-	private bool $showCounter = false;
-
-	/** @var int[]|string[] */
-	private array $defaultSelection = [];
-	private bool $keepSelection = false;
 
 	#[Persistent]
 	public int $page = 1;
@@ -79,6 +55,28 @@ abstract class Datagrid extends Control implements Injectable
 	#[Persistent]
 	public bool $selectedOnly = false;
 
+	protected static string $namespace = 'datagrid';
+
+	protected static string $filterStoragePrefix = 'filterStorage';
+	protected static string $selectionStoragePrefix = 'selectionStorage';
+
+	/** @var Table<E> */
+	private Table $table;
+
+	/** @var ICollection<E> collection without filter applied */
+	private ICollection $fullCollection;
+	private Paginator $paginator;
+	private ?FilterFormFactory $filterFormFactory = null;
+	private ?SessionSection $filterStorage = null;
+
+	private ?Html $customToolbar = null;
+	private bool $customToolbarMarginEndAuto = false;
+	private bool $showCounter = false;
+
+	/** @var int[]|string[] */
+	private array $defaultSelection = [];
+	private bool $keepSelection = false;
+
 
 	/**
 	 * Session section is unique per presenter class and component path,
@@ -87,7 +85,7 @@ abstract class Datagrid extends Control implements Injectable
 	protected function getSession(string $prefix): SessionSection
 	{
 		$presenter = $this->getPresenter();
-		return $presenter->getSession(sprintf('%s-%s-%s', $prefix, get_class($presenter), $this->getUniqueId()));
+		return $presenter->getSession(sprintf('%s-%s-%s', $prefix, $presenter::class, $this->getUniqueId()));
 	}
 
 
@@ -128,7 +126,7 @@ abstract class Datagrid extends Control implements Injectable
 			$this->itemsPerPage = null;
 		}
 
-		$this->paginator = (new Paginator())
+		$this->paginator = (new Paginator)
 			->setItemsPerPage($this->itemsPerPage ?? $itemsPerPage)
 			->setItemCount($collection->countStored())
 			->setPage($this->page);
@@ -221,7 +219,6 @@ abstract class Datagrid extends Control implements Injectable
 	/**
 	 * Turns the filter on, datagrid without the factory has no filter.
 	 *
-	 * @param FilterFormFactory $filterFormFactory
 	 * @return Datagrid<E>
 	 */
 	public function setFilterFormFactory(FilterFormFactory $filterFormFactory): self
@@ -230,6 +227,7 @@ abstract class Datagrid extends Control implements Injectable
 
 		return $this;
 	}
+
 
 	/**
 	 * @return Table<E>
@@ -243,10 +241,13 @@ abstract class Datagrid extends Control implements Injectable
 	protected function createComponentFilterForm(): Form
 	{
 		if ($this->filterFormFactory === null) {
-			throw new InvalidStateException(sprintf('Filter form factory is not set, call %s::setFilterFormFactory() first.', static::class));
+			throw new InvalidStateException(sprintf(
+				'Filter form factory is not set, call %s::setFilterFormFactory() first.',
+				static::class,
+			));
 		}
 
-		return $this->filterFormFactory->create($this->getFilterStorage(), function() {
+		return $this->filterFormFactory->create($this->getFilterStorage(), function () {
 			$this->redirect('this', ['page' => 1, 'selectedOnly' => false]);
 		});
 	}
@@ -268,7 +269,7 @@ abstract class Datagrid extends Control implements Injectable
 			$template->setTranslator($this->translatorNamespace);
 			$template->getLatte()->addExtension(new ApplicationLatte\UIExtension($this))
 				->addExtension(new TranslatorExtension(
-					$this->translatorNamespace->translate(...)
+					$this->translatorNamespace->translate(...),
 				));
 		}
 
@@ -306,8 +307,6 @@ abstract class Datagrid extends Control implements Injectable
 
 
 	/**
-	 * @param Html|null $customToolbar
-	 * @param bool $marginEndAuto
 	 * @return Datagrid<E>
 	 */
 	public function setCustomToolbar(?Html $customToolbar, bool $marginEndAuto = false): self
@@ -326,7 +325,6 @@ abstract class Datagrid extends Control implements Injectable
 
 
 	/**
-	 * @param bool $show
 	 * @return Datagrid<E>
 	 */
 	public function showCounter(bool $show = true): self

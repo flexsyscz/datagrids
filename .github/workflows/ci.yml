@@ -55,3 +55,17 @@ jobs:
         run: |
           cp assets/datagrid.js "$RUNNER_TEMP/datagrid.mjs" # ES module
           node --check "$RUNNER_TEMP/datagrid.mjs"
+
+  coding-standard:
+    name: Coding standard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # DressCode runs on PHP 8.4+ in its own environment, the target PHP version is read from composer.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Install DressCode
+        run: composer create-project dresscode/dresscode:^1.4 temp/dresscode --no-dev --no-interaction --no-progress
+      - run: php temp/dresscode/bin/dresscode check

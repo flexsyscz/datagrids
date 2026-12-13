@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Datagrids\Core;
 
@@ -15,10 +13,10 @@ use Stringable;
 class Column
 {
 	/** @var callable|null */
-	private $renderer = null;
+	private $renderer;
 
 	/** @var callable|null */
-	private $sorter = null;
+	private $sorter;
 
 	private bool $sortable = true;
 	private string|Stringable|null $label = null;
@@ -27,17 +25,17 @@ class Column
 	public function __construct(
 		private readonly string $name,
 		private readonly bool $virtual,
-	)
-	{}
+	) {
+	}
 
 
-	public function getName() : string
+	public function getName(): string
 	{
 		return $this->name;
 	}
 
 
-	public function isVirtual() : bool
+	public function isVirtual(): bool
 	{
 		return $this->virtual;
 	}
@@ -81,7 +79,6 @@ class Column
 
 
 	/**
-	 * @param callable $renderer
 	 * @return Column<E>
 	 */
 	public function setRenderer(callable $renderer): self
@@ -104,7 +101,6 @@ class Column
 
 
 	/**
-	 * @param callable $sorter
 	 * @return Column<E>
 	 */
 	public function setSorter(callable $sorter): self
@@ -116,7 +112,6 @@ class Column
 
 	/**
 	 * @param ICollection<E> $collection
-	 * @param string $order
 	 * @return ICollection<E>
 	 */
 	public function sort(ICollection $collection, string $order = ICollection::ASC): ICollection

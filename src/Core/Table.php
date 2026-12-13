@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Datagrids\Core;
 
@@ -37,7 +35,6 @@ final class Table
 
 	/**
 	 * @param ICollection<E> $collection
-	 * @param Paginator $paginator
 	 */
 	public function __construct(ICollection $collection, Paginator $paginator)
 	{
@@ -89,8 +86,6 @@ final class Table
 
 
 	/**
-	 * @param string $by
-	 * @param string $order
 	 * @return Table<E>
 	 */
 	public function sort(string $by, string $order = ICollection::ASC): self
@@ -121,12 +116,7 @@ final class Table
 
 
 	/**
-	 * @param string $name
-	 * @param bool $virtual
-	 * @param callable|null $renderer
-	 * @param callable|null $sorter
 	 * @param string|Stringable|null $label displayed as it is, without translation
-	 * @param bool $sortable
 	 * @return Table<E>
 	 */
 	public function addColumn(
@@ -179,7 +169,6 @@ final class Table
 
 
 	/**
-	 * @param callable $callback
 	 * @return Table<E>
 	 */
 	public function addRowFormatter(callable $callback): self
@@ -191,7 +180,6 @@ final class Table
 
 
 	/**
-	 * @param callable $callback
 	 * @return Table<E>
 	 */
 	public function addCellFormatter(callable $callback): self

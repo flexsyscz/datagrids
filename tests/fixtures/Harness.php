@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Tests\Fixtures;
 
@@ -15,13 +13,17 @@ use Flexsyscz\Localization\Translations\TranslatorNamespaceFactory;
 use Latte\Engine;
 use Nette\Application\PresenterFactory;
 use Nette\Application\Request;
+use Nette\Application\Response;
 use Nette\Application\Responses\JsonResponse;
 use Nette\Application\Responses\TextResponse;
 use Nette\Application\Routers\SimpleRouter;
+use Nette\Application\UI\Control;
+use Nette\Application\UI\Template;
 use Nette\Bridges\ApplicationLatte\LatteFactory;
 use Nette\Bridges\ApplicationLatte\TemplateFactory;
+use Nette\Bridges\ApplicationLatte\UIExtension;
+use Nette\Bridges\FormsLatte\FormsExtension;
 use Nette\Http;
-use Nextras\Orm\Collection\ICollection;
 
 
 /**
@@ -33,12 +35,12 @@ final class Harness
 	public BooksRepository $books;
 	public Http\Session $session;
 	public ?TestFilterFormFactory $filterFormFactory;
-	private TemplateFactory $templateFactory;
-	private PresenterFactory $presenterFactory;
 	public ?TestPresenter $presenter = null;
 
 	/** @var Closure(TestDatagrid): void */
 	public Closure $setup;
+	private TemplateFactory $templateFactory;
+	private PresenterFactory $presenterFactory;
 
 
 	/**
@@ -56,25 +58,25 @@ final class Harness
 		};
 		$this->setup = fn(TestDatagrid $grid) => $setup($grid, $books);
 
-		$this->filterFormFactory = $filter ? new TestFilterFormFactory(new TestFormFactory()) : null;
+		$this->filterFormFactory = $filter ? new TestFilterFormFactory(new TestFormFactory) : null;
 
 		$latteFactory = new class implements LatteFactory {
-			public function create(?\Nette\Application\UI\Control $control = null): Engine
+			public function create(?Control $control = null): Engine
 			{
-				$latte = (new Engine())->setTempDirectory(TempDir);
-				$latte->addExtension(new \Nette\Bridges\FormsLatte\FormsExtension());
-				$latte->addExtension(new \Nette\Bridges\ApplicationLatte\UIExtension($control));
+				$latte = (new Engine)->setTempDirectory(TempDir);
+				$latte->addExtension(new FormsExtension);
+				$latte->addExtension(new UIExtension($control));
 
 				return $latte;
 			}
 		};
 		$this->templateFactory = new TemplateFactory($latteFactory);
 
-		$this->presenterFactory = new PresenterFactory();
+		$this->presenterFactory = new PresenterFactory;
 		$this->presenterFactory->setMapping(['*' => ['Tests\Fixtures', '*', '*Presenter']]);
 
 		$_SESSION = [];
-		$this->session = new ArraySession($this->createHttpRequest('GET', []), new Http\Response());
+		$this->session = new ArraySession($this->createHttpRequest('GET', []), new Http\Response);
 	}
 
 
@@ -91,16 +93,16 @@ final class Harness
 	 * @param array<string, mixed> $params
 	 * @param array<string, mixed> $post
 	 */
-	public function run(array $params = [], string $method = 'GET', array $post = []): \Nette\Application\Response
+	public function run(array $params = [], string $method = 'GET', array $post = []): Response
 	{
 		TestPresenter::$harness = $this;
-		$presenter = new TestPresenter();
+		$presenter = new TestPresenter;
 		$presenter->autoCanonicalize = false;
 		$presenter->injectPrimary(
 			$this->createHttpRequest($method, $params, $post),
-			new Http\Response(),
+			new Http\Response,
 			$this->presenterFactory,
-			new SimpleRouter(),
+			new SimpleRouter,
 			$this->session,
 			null,
 			$this->templateFactory,
@@ -118,24 +120,23 @@ final class Harness
 	{
 		$response = $this->run($params);
 		if (!$response instanceof TextResponse) {
-			throw new \LogicException('Expected TextResponse, got ' . get_class($response));
+			throw new \LogicException('Expected TextResponse, got ' . $response::class);
 		}
 
 		$source = $response->getSource();
-		return $source instanceof \Nette\Application\UI\Template ? $source->renderToString() : (string) $source;
+		return $source instanceof Template ? $source->renderToString() : (string) $source;
 	}
 
 
 	/**
 	 * @param array<string, mixed> $params
 	 * @param array<string, mixed> $post
-	 * @return mixed
 	 */
 	public function json(array $params, array $post = [], string $method = 'POST'): mixed
 	{
 		$response = $this->run($params, $method, $post);
 		if (!$response instanceof JsonResponse) {
-			throw new \LogicException('Expected JsonResponse, got ' . get_class($response));
+			throw new \LogicException('Expected JsonResponse, got ' . $response::class);
 		}
 
 		return $response->getPayload();
@@ -151,10 +152,9 @@ final class Harness
 			new AppDirectory(TempDir, new DocumentRoot(TempDir)),
 			Language::English,
 		);
-		$logger = new Logger($configurator, new NullLogger());
+		$logger = new Logger($configurator, new NullLogger);
 		$repository = new Repository($configurator, $logger);
 		return new TranslatorNamespaceFactory($configurator, new Translator($configurator, $repository, $logger), $repository);
-
 	}
 
 

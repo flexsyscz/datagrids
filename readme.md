@@ -307,3 +307,11 @@ composer phpstan
 ```
 
 Use PHP 8.4 or older, see [Requirements](#requirements).
+
+Coding standard is checked by [DressCode](https://dresscode.run) with the Nette preset (`dresscode.neon`).
+It runs on PHP 8.4+ in its own environment and reads the target PHP version from `composer.json`:
+
+```shell
+composer create-project dresscode/dresscode temp/dresscode --no-dev
+php temp/dresscode/bin/dresscode check   # or fix
+```

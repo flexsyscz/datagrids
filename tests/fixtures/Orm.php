@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Tests\Fixtures;
 
@@ -17,11 +15,11 @@ final class Orm
 	 */
 	public static function createBooks(int $count): BooksRepository
 	{
-		$repository = new BooksRepository(new BooksMapper());
-		(new SimpleModelFactory(new Cache(new MemoryStorage()), ['books' => $repository]))->create();
+		$repository = new BooksRepository(new BooksMapper);
+		(new SimpleModelFactory(new Cache(new MemoryStorage), ['books' => $repository]))->create();
 
 		for ($i = 1; $i <= $count; $i++) {
-			$book = new Book();
+			$book = new Book;
 			$book->id = $i;
 			$book->title = 'Book ' . $i;
 			$book->price = ($i * 7) % 100;
