@@ -34,6 +34,16 @@ test('filter is applied and redirect resets page', function () {
 });
 
 
+test('filter form shows stored values, also those not declared by the values class', function () {
+	$harness = new Harness(25);
+	submitFilter($harness, ['title' => 'Book 1', 'price' => '100', '_submit' => 'Filter']);
+
+	$dom = DomQuery::fromHtml($harness->render());
+	Assert::same('Book 1', (string) $dom->find('input[name=title]')[0]['value']);
+	Assert::same('100', (string) $dom->find('input[name=price]')[0]['value']);
+});
+
+
 test('cancel removes filter', function () {
 	$harness = new Harness(25);
 	submitFilter($harness, ['title' => 'Book 2', '_submit' => 'Filter']);

@@ -16,7 +16,7 @@
 		"nette/forms": "^3.2",
 		"flexsyscz/application": "^1.0",
 		"flexsyscz/flash-messages": "^2.1",
-		"flexsyscz/forms": "^2.0.1",
+		"flexsyscz/forms": "^2.1",
 		"flexsyscz/localization": "^2.0.1",
 		"nextras/orm": "^5.0"
 	},
