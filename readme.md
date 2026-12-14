@@ -1,7 +1,7 @@
 Flexsys Datagrids
 =================
 
-[![CI](https://github.com/flexsyscz/datagrids/actions/workflows/ci.yml/badge.svg)](https://github.com/flexsyscz/datagrids/actions/workflows/ci.yml)
+[![Tests](https://github.com/flexsyscz/datagrids/actions/workflows/tests.yml/badge.svg)](https://github.com/flexsyscz/datagrids/actions/workflows/tests.yml)
 
 Datagrid component for [Nette](https://nette.org) and [Nextras ORM](https://nextras.org/orm): sorting, paging, filtering and row selection.
 
