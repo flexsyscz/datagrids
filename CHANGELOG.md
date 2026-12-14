@@ -1,6 +1,19 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+**Upgrade notes**
+
+- Requires `flexsyscz/flash-messages` 2.1, see its [upgrade notes](https://github.com/flexsyscz/flash-messages/blob/main/CHANGELOG.md).
+  Flash messages of the datagrid are escaped in the template now, they are never printed as HTML.
+
+**Changed**
+
+- `flexsyscz/flash-messages` is a direct dependency, previously it was installed only through `flexsyscz/application`.
+
+
 2.2 (2026-12-11)
 ----------------
 
