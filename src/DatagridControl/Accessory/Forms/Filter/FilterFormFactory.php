@@ -59,7 +59,8 @@ abstract class FilterFormFactory
 	{
 		try {
 			$defaults = $this->filterStorage->get(self::Values);
-			$form->setDefaults($defaults instanceof FilterFormValues ? get_object_vars($defaults) : []);
+			// toArray() includes values of controls the values class does not declare, get_object_vars() does not see them
+			$form->setDefaults($defaults instanceof FilterFormValues ? $defaults->toArray() : []);
 		} catch (InvalidArgumentException) {}
 	}
 

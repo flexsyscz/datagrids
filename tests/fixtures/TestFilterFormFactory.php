@@ -13,6 +13,7 @@ final class TestFilterFormFactory extends FilterFormFactory
 	{
 		$form = parent::create($filterStorage, $callback);
 		$form->addText('title');
+		$form->addText('price'); // not declared by TestFilterFormValues, a dynamic value
 		$this->setDefaults($form);
 
 		return $form;

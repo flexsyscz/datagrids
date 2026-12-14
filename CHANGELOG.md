@@ -1,6 +1,18 @@
 Changelog
 =========
 
+2.2.2 (2026-12-14)
+------------------
+
+**Upgrade notes**
+
+- Requires `flexsyscz/forms` 2.1, see its [upgrade notes](https://github.com/flexsyscz/forms/blob/main/CHANGELOG.md).
+
+**Fixed**
+
+- The filter form shows the stored values of controls that the filter values class does not declare. Previously only declared properties were restored, values stored through `DynamicValues` were lost after the filter was applied.
+
+
 2.2.1 (2026-12-14)
 ------------------
 
