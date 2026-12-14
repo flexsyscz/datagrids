@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+2.2.1 (2026-12-14)
+------------------
 
 **Upgrade notes**
 
@@ -12,6 +12,8 @@ Unreleased
 **Changed**
 
 - `flexsyscz/flash-messages` is a direct dependency, previously it was installed only through `flexsyscz/application`.
+- Coding standard switched to DressCode, the code is only reformatted.
+- Added the license file and `.gitattributes` keeping development files out of the dist package.
 
 
 2.2 (2026-12-11)
