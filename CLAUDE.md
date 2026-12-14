@@ -6,7 +6,7 @@ Společná pravidla knihoven (PHP verze, DressCode, CI, konvence, vydávání) j
 
 ## Prostředí
 
-- Závislosti: `nette/application ^3.2.2`, `nette/forms ^3.2`, `flexsyscz/application ^1.0`, `flexsyscz/flash-messages ^2.1`, `flexsyscz/forms ^2.0.1`, `flexsyscz/localization ^2.0.1`, `nextras/orm ^5.0`. Dev: `nette/tester`, `phpstan/phpstan-nette` (PHPStan 2).
+- Závislosti: `nette/application ^3.2.2`, `nette/forms ^3.2`, `flexsyscz/application ^1.0`, `flexsyscz/flash-messages ^2.1`, `flexsyscz/forms ^2.1` (`DynamicValues::toArray()` ve `FilterFormFactory::setDefaults()`), `flexsyscz/localization ^2.0.1`, `nextras/orm ^5.0`. Dev: `nette/tester`, `phpstan/phpstan-nette` (PHPStan 2).
 - Autoload: `classmap` nad `src/`, protože namespace neodpovídají cestám (`src/Column.php` je `Flexsyscz\Datagrids\Deprecated\Column`, `src/Exceptions/ColumnAlreadyRegistered.php` je `Flexsyscz\Database\Exceptions\…`). Dev: `classmap` nad `tests/fixtures/`.
 - npm balíček (`package.json`, verze 2.2.0) obsahuje jen `assets/datagrid.js` (ES modul, závisí na `naja`). Vydává se zvlášť (`npm publish`), jen když se změní assety; verze se drží s minor verzí PHP balíčku.
 
@@ -46,6 +46,6 @@ P="$(brew --prefix)/opt/php@8.1/bin/php"
 
 ## Stav projektu
 
-- Aktuální verze je **v2.2.1** (tag na `release/2.2`, vydaná 2026-12-14), větev `release/2.2`. `branch-alias` `dev-main: 2.2-dev`. Starší řady: `release/1.0`, `release/2.1.1`, `release/2.1.2`.
-- Používají ji `framework` (`^2.2.1`, npm `@flexsyscz/datagrids` `v2.2`).
+- Aktuální verze je **v2.2.2** (tag na `release/2.2`, vydaná 2026-12-14 přes PR #8), větev `release/2.2`. `branch-alias` `dev-main: 2.2-dev`. Starší řady: `release/1.0`, `release/2.1.1`, `release/2.1.2`.
+- Používají ji `framework` (`^2.2.2`, npm `@flexsyscz/datagrids` `v2.2`).
 - Změny se dělají ve vlastní větvi a do `main` jdou přes pull request na GitHubu.
