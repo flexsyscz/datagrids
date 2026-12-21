@@ -62,7 +62,6 @@ class Column
 
 	/**
 	 * Label is displayed as it is, without translation. Null means translation of 'columns.<name>'.
-	 *
 	 * @return Column<E>
 	 */
 	public function setLabel(string|Stringable|null $label): self

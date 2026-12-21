@@ -41,6 +41,11 @@
 		}
 	},
 	"config": {
+		"audit": {
+			"ignore": {
+				"PKSA-pjvd-fdby-4byp": "nette/http 3.3 is the last series for PHP 8.1 and 8.2, no fix will be released"
+			}
+		},
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true
 		}
