@@ -207,7 +207,6 @@ abstract class Datagrid extends Control implements Injectable
 
 	/**
 	 * Ids of rows that no longer exist are not counted.
-	 *
 	 * @param ICollection<E> $collection
 	 */
 	private function countSelected(ICollection $collection): int
@@ -218,7 +217,6 @@ abstract class Datagrid extends Control implements Injectable
 
 	/**
 	 * Turns the filter on, datagrid without the factory has no filter.
-	 *
 	 * @return Datagrid<E>
 	 */
 	public function setFilterFormFactory(FilterFormFactory $filterFormFactory): self
